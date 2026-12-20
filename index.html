@@ -43,12 +43,18 @@ h1{font-size:22px;margin:4px 0 2px}
 .wd i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);margin:0 auto 4px;font-style:normal;line-height:26px;font-size:13px;color:var(--tx)}
 .wd.ok i{background:var(--ac);border-color:var(--ac);color:#fff}
 .wd.td i{border-color:var(--tx)}
+.hero{display:none;height:160px;border-radius:18px;border:1px solid var(--bd);background:var(--card) center/cover no-repeat;margin-bottom:14px}
+.prow{display:flex;gap:8px;margin-bottom:14px}
+.prow button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
+<div class="hero" id="hero"></div>
 <h1>Daily tasks</h1>
 <div class="date" id="date"></div>
+<div class="prow"><button id="ph">Add photo</button><button id="rm" hidden>Remove photo</button></div>
+<input type="file" id="file" accept="image/*" hidden>
 <div class="top">
 <div class="box"><b id="n">0/3</b><span>tasks today</span></div>
 <div class="box"><b id="st">0</b><span>day streak</span></div>
@@ -114,6 +120,35 @@ el.innerHTML="<i>"+d.getDate()+"</i>"+names[d.getDay()];w.appendChild(el)}
 }
 render();
 setInterval(render,60000);
+var PK="habits-photo";
+function applyPhoto(){
+var u="";try{u=localStorage.getItem(PK)||""}catch(e){}
+var h=document.getElementById("hero");
+h.style.display=u?"block":"none";
+h.style.backgroundImage=u?"url("+u+")":"none";
+document.getElementById("rm").hidden=!u;
+document.getElementById("ph").textContent=u?"Change photo":"Add photo";
+}
+document.getElementById("ph").onclick=function(){document.getElementById("file").click()};
+document.getElementById("rm").onclick=function(){try{localStorage.removeItem(PK)}catch(e){}applyPhoto()};
+document.getElementById("file").onchange=function(ev){
+var f=ev.target.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){
+var im=new Image();
+im.onload=function(){
+var m=900,s=Math.min(1,m/Math.max(im.width,im.height));
+var c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+try{localStorage.setItem(PK,c.toDataURL("image/jpeg",0.8))}catch(e){}
+applyPhoto();
+};
+im.src=r.result;
+};
+r.readAsDataURL(f);
+ev.target.value="";
+};
+applyPhoto();
 </script>
 </body>
 </html>
